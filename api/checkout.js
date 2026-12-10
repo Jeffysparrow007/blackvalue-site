@@ -11,10 +11,9 @@ export default async function handler(req, res) {
   if (v.error) return json(res, 400, v);
   try {
     const st = stripe();
-    // One van: refuse dates that clash with a booking that is pending, approved, or being paid right now.
+    // One van: only confirmed (approved and paid) rentals block dates (Jeph's rule). Pending requests may overlap; Jeph approves one.
     const now = Math.floor(Date.now() / 1000);
-    const busy = (await findBookings(['pending', 'approved', 'checkout'])).map(toBooking)
-      .filter(b => b.state !== 'checkout' || now - b.created < 32 * 60);
+    const busy = (await findBookings(['approved'])).map(toBooking);
     if (busy.some(b => overlaps(v.pickup, v.ret, b.pickup, b.ret)))
       return json(res, 409, { error: 'Sorry, the van is already reserved for some of those dates. Please pick other dates or call (786) 867-0245.' });
 

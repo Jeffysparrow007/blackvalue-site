@@ -1,5 +1,5 @@
 // POST /api/admin/action {id, action:'approve'|'decline'|'cleaning'|'remove'}  (header x-admin-key)
-import { isAdmin, json, readBody, stripe, toBooking, setState, CLEANING_FEE } from '../_lib.js';
+import { isAdmin, json, readBody, stripe, toBooking, setState, CLEANING_FEE, findBookings, overlaps } from '../_lib.js';
 import { sendMail } from '../_mail.js';
 export default async function handler(req, res) {
   if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' });
@@ -34,6 +34,8 @@ export default async function handler(req, res) {
     }
     if (b.state !== 'pending') return json(res, 409, { error: `This booking is already ${b.state}.` });
     if (action === 'approve') {
+      const clash = (await findBookings(['approved'])).map(toBooking).find(o => o.id !== id && overlaps(b.pickup, b.ret, o.pickup, o.ret));
+      if (clash) return json(res, 409, { error: `These dates overlap a confirmed rental (${clash.pickup} to ${clash.ret}, ${clash.name}). Decline this request.` });
       const details = { bv_spot: clip(spot, 300), bv_time: clip(time, 60), bv_rtime: clip(rtime, 60), bv_msg: clip(note, 450) };
       const confirmed = { ...b, spot: details.bv_spot, time: details.bv_time, rtime: details.bv_rtime, note: details.bv_msg };
       if (b.mode === 'hold') {
