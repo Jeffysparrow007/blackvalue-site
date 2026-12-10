@@ -3,7 +3,7 @@
 // States: checkout (paying now) -> pending (card held/saved, waiting for Jeph)
 //         -> approved (charged) | declined | expired (hold released automatically) | abandoned
 import Stripe from 'stripe';
-import { sendMail } from './_mail.js';
+import { sendMail, sendSms, sendPush } from './_mail.js';
 
 export const RATE = 300;          // US dollars per day
 export const MIN_DAYS = 3;
@@ -97,7 +97,7 @@ export async function markPending(sessionId) {
 
 async function notifyPending(c) {
   const b = toBooking(c);
-  await Promise.all([sendMail('received', b), sendMail('owner', b)]);
+  await Promise.all([sendMail('received', b), sendMail('owner', b), sendSms(b), sendPush(b)]);
   return c;
 }
 

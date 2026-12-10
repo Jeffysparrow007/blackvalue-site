@@ -83,6 +83,22 @@ export const templates = {
   })
 };
 
+// Short text alert to Jeph's phone through T-Mobile's free email-to-text address (keep under ~160 characters).
+const OWNER_SMS = () => process.env.OWNER_SMS || '7868670245@tmomail.net';
+export async function sendSms(b) {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return { skipped: true };
+  const text = `BlackValue booking: ${b.name}, ${b.pickup} to ${b.ret}, ${b.city}, $${b.amount}. ${b.phone}`.slice(0, 155);
+  try {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: FROM(), to: [OWNER_SMS()], subject: 'New booking', text })
+    });
+    if (!r.ok) console.error('sms failed', r.status, await r.text());
+    return { ok: r.ok };
+  } catch (e) { console.error('sms error', e.message); return { ok: false }; }
+}
+
 export async function sendMail(kind, booking) {
   const key = process.env.RESEND_API_KEY;
   if (!key || !templates[kind]) return { skipped: true };
@@ -96,4 +112,18 @@ export async function sendMail(kind, booking) {
     if (!r.ok) console.error('email failed', kind, r.status, await r.text());
     return { ok: r.ok };
   } catch (e) { console.error('email error', kind, e.message); return { ok: false }; }
+}
+
+// Instant phone alert for Jeph through the free ntfy app (https://ntfy.sh). Subscribe to this topic in the app.
+const NTFY_TOPIC = () => process.env.NTFY_TOPIC || 'bv-bbbca7bb7a10ef3a';
+export async function sendPush(b) {
+  try {
+    const r = await fetch('https://ntfy.sh/' + NTFY_TOPIC(), {
+      method: 'POST',
+      headers: { Title: 'New BlackValue booking', Priority: 'high', Tags: 'minibus', Click: SITE() + '/admin.html' },
+      body: `${b.name}: ${b.pickup} to ${b.ret}, ${b.city}, ${b.days} days, $${b.amount}. Phone ${b.phone}. Tap to approve or decline.`
+    });
+    if (!r.ok) console.error('push failed', r.status);
+    return { ok: r.ok };
+  } catch (e) { console.error('push error', e.message); return { ok: false }; }
 }
