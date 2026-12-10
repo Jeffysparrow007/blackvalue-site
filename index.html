@@ -254,8 +254,11 @@
         <div class="f"><label for="f-name">Driver's full name</label><input id="f-name" name="name" autocomplete="name" required><span class="err"></span></div>
         <div class="f"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" required><span class="err"></span></div>
         <div class="f full"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required><span class="err"></span></div>
-        <div class="f"><label for="f-from">Pick-up date</label><input id="f-from" name="pickup" type="date" required><span class="err"></span></div>
-        <div class="f"><label for="f-to">Return date</label><input id="f-to" name="return" type="date" required><span class="err"></span></div>
+        <div class="f full cal-f"><label id="cal-l">Pick-up and return dates</label>
+          <div class="cal-sum" aria-live="polite"><div><small>Pick-up</small><b id="f-from-show">Choose on the calendar</b></div><div><small>Return</small><b id="f-to-show">Choose on the calendar</b></div></div>
+          <input type="hidden" id="f-from" name="pickup"><input type="hidden" id="f-to" name="return">
+          <div id="cal" class="cal" role="group" aria-labelledby="cal-l"></div>
+          <p id="cal-hint" class="cal-hint">Tap your pick-up date, then your return date. Crossed-out days are already booked.</p><span class="err"></span></div>
         <div class="f"><label for="f-trip">Trip type</label><select id="f-trip" name="trip"><option>Airport run</option><option>Wedding or event</option><option>Church group</option><option>Sports team</option><option>Corporate travel</option><option>Family vacation</option><option>Other</option></select><span class="err"></span></div>
         <div class="f"><label for="f-pax">Passengers</label><select id="f-pax" name="pax"><option value="">How many?</option><option>1 to 6</option><option>7 to 12</option><option>13 to 15</option></select><span class="err"></span></div>
         <div class="f full"><label for="f-city">Pick-up city</label><select id="f-city" name="city" required><option value="">Choose a city</option><option>Jacksonville</option><option>Tampa</option><option>Orlando</option><option>Daytona</option><option>Gainesville</option></select><span class="err"></span></div>
@@ -320,6 +323,7 @@
 <script src="js/themes.js"></script>
 <script src="js/gsap.min.js"></script>
 <script src="js/ScrollTrigger.min.js"></script>
+<script src="js/calendar.js" defer></script>
 <script src="main.js"></script>
 </body>
 </html>
