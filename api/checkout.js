@@ -14,7 +14,7 @@ export default async function handler(req, res) {
     // One van: refuse dates that clash with a booking that is pending, approved, or being paid right now.
     const now = Math.floor(Date.now() / 1000);
     const busy = (await findBookings(['pending', 'approved', 'checkout'])).map(toBooking)
-      .filter(b => b.state !== 'checkout' || now - b.created < 40 * 60);
+      .filter(b => b.state !== 'checkout' || now - b.created < 32 * 60);
     if (busy.some(b => overlaps(v.pickup, v.ret, b.pickup, b.ret)))
       return json(res, 409, { error: 'Sorry, the van is already reserved for some of those dates. Please pick other dates or call (786) 867-0245.' });
 
