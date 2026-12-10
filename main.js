@@ -82,7 +82,7 @@
   from.addEventListener('change',function(){
     if(!from.value)return;
     var d=new Date(from.value+'T12:00');to.min=from.value;
-    var mx=new Date(d);mx.setDate(mx.getDate()+3);to.max=iso(mx);
+    var mn=new Date(d);mn.setDate(mn.getDate()+3);to.min=iso(mn);to.removeAttribute('max');
   });
   function setErr(el,msg){
     var f=el.closest('.f'),e=f.querySelector('.err');
@@ -103,7 +103,7 @@
     if(!r)chk(to,'Choose a return date.');
     else if(p){
       days=Math.round((new Date(r+'T12:00')-new Date(p+'T12:00'))/864e5);
-      chk(to,days<1?'Return must be after pick-up.':days>3?'The longest rental is 3 days.':'');
+      chk(to,days<1?'Return must be after pick-up.':days<3?'The minimum rental is 3 days ($900).':'');
     }
     chk(form.pax,v('pax')?'':'Choose how many passengers.');
     chk(form.city,v('city')?'':'Choose a pick-up city.');

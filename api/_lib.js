@@ -6,7 +6,7 @@ import Stripe from 'stripe';
 import { sendMail } from './_mail.js';
 
 export const RATE = 300;          // US dollars per day
-export const MAX_DAYS = 3;
+export const MIN_DAYS = 3;
 export const CLEANING_FEE = 25;   // US dollars, charged only if the van comes back dirty
 export const HOLD_WINDOW_DAYS = 5; // card holds last ~7 days, so only hold when pick-up is close
 export const TRIPS = ['Airport run', 'Wedding or event', 'Church group', 'Sports team', 'Corporate travel', 'Family vacation', 'Other'];
@@ -42,7 +42,7 @@ export function validate(b) {
   if (v.pickup < addDays(today(), 1)) return { error: 'Book at least 1 day ahead. The earliest pick-up is tomorrow.' };
   const days = diffDays(v.pickup, v.ret);
   if (days < 1) return { error: 'Return must be after pick-up.' };
-  if (days > MAX_DAYS) return { error: 'The longest rental is 3 days.' };
+  if (days < MIN_DAYS) return { error: 'The minimum rental is 3 days ($900).' };
   if (!PAX.includes(v.pax)) return { error: 'Choose how many passengers.' };
   if (!CITIES.includes(v.city)) return { error: 'Choose a pick-up city.' };
   return { ...v, days, amount: days * RATE };
