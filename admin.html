@@ -77,6 +77,7 @@ function load(){msg.textContent='Loading…';api('/api/admin/bookings').then(fun
     var acts='';
     if(b.state==='pending')acts='<button class="btn btn-w" data-a="approve" data-id="'+b.id+'">Approve and charge $'+b.amount+'</button><button class="btn btn-o" data-a="decline" data-id="'+b.id+'">Decline and release</button>';
     else if(b.state==='approved'&&!b.cleaning)acts='<button class="btn btn-o" data-a="cleaning" data-id="'+b.id+'">Charge $25 cleaning fee</button>';
+    if(b.state!=='approved')acts+='<button class="btn btn-o" data-a="remove" data-id="'+b.id+'">Remove (test or spam)</button>';
     return '<div class="bk"><div class="row"><span class="tag '+esc(b.state)+'">'+esc(b.state)+'</span>'+(b.cleaning?'<span class="tag">cleaning fee charged</span>':'')+'</div>'+
       '<h3>'+esc(b.pickup)+' to '+esc(b.ret)+' · '+esc(b.city)+' · $'+esc(b.amount)+'</h3>'+
       (b.trip?'<p>'+esc(b.trip)+(b.pax?', '+esc(b.pax)+' passengers':'')+'</p>':'')+'<p>'+esc(b.name)+' · <a href="tel:'+esc(b.phone)+'">'+esc(b.phone)+'</a> · <a href="mailto:'+esc(b.email)+'">'+esc(b.email)+'</a></p>'+
@@ -94,7 +95,7 @@ list.onclick=function(e){var b=e.target.closest('button[data-a]');if(!b)return;
   if(a==='confirm'){body.action='approve';['spot','time','rtime','note'].forEach(function(k){body[k]=card.querySelector('[name='+k+']').value});
     if(!body.spot.trim()){msg.textContent='Add the pick-up spot first.';return}
     if(!confirm('Charge this customer and send the confirmation email?'))return}
-  else if(!confirm({decline:'Decline, release the card and email the customer?',cleaning:'Charge the $25 cleaning fee and email the customer?'}[a]))return;
+  else if(!confirm({decline:'Decline, release the card and email the customer?',cleaning:'Charge the $25 cleaning fee and email the customer?',remove:'Delete this booking for good? Any hold is released and no email is sent.'}[a]))return;
   b.disabled=true;
   api('/api/admin/action',{method:'POST',body:JSON.stringify(body)}).then(function(){msg.textContent='Done.';load()}).catch(function(err){msg.textContent=err.message;b.disabled=false})};
 if(K)load();

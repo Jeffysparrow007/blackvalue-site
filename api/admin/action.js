@@ -1,4 +1,4 @@
-// POST /api/admin/action {id, action:'approve'|'decline'|'cleaning'}  (header x-admin-key)
+// POST /api/admin/action {id, action:'approve'|'decline'|'cleaning'|'remove'}  (header x-admin-key)
 import { isAdmin, json, readBody, stripe, toBooking, setState, CLEANING_FEE } from '../_lib.js';
 import { sendMail } from '../_mail.js';
 export default async function handler(req, res) {
@@ -6,10 +6,17 @@ export default async function handler(req, res) {
   if (!isAdmin(req)) return json(res, 401, { error: 'Wrong admin key' });
   const { id, action, spot, time, rtime, note } = await readBody(req);
   const clip = (t, n = 300) => String(t || '').trim().slice(0, n);
-  if (!/^cus_/.test(id || '') || !['approve', 'decline', 'cleaning'].includes(action)) return json(res, 400, { error: 'Bad request' });
+  if (!/^cus_/.test(id || '') || !['approve', 'decline', 'cleaning', 'remove'].includes(action)) return json(res, 400, { error: 'Bad request' });
   const st = stripe();
   try {
     const b = toBooking(await st.customers.retrieve(id));
+    if (action === 'remove') {
+      // Delete a booking that was never approved (e.g. a test). Releases any hold first. No email is sent.
+      if (b.state === 'approved') return json(res, 409, { error: 'An approved rental cannot be removed.' });
+      if (b.mode === 'hold' && b.pi) await st.paymentIntents.cancel(b.pi).catch(e => { if (e.code !== 'payment_intent_unexpected_state') throw e; });
+      await st.customers.del(id);
+      return json(res, 200, { ok: true, state: 'removed' });
+    }
     if (action === 'cleaning') {
       if (b.state !== 'approved') return json(res, 409, { error: 'Only an approved rental can get a cleaning fee.' });
       if (b.cleaning) return json(res, 409, { error: 'The cleaning fee was already charged for this rental.' });
