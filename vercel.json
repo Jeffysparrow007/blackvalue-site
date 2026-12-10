@@ -1,0 +1,4 @@
+{
+  "crons": [{ "path": "/api/cron", "schedule": "0 12 * * *" }],
+  "headers": [{ "source": "/admin.html", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }]
+}
