@@ -114,16 +114,3 @@ export async function sendMail(kind, booking) {
   } catch (e) { console.error('email error', kind, e.message); return { ok: false }; }
 }
 
-// Instant phone alert for Jeph through the free ntfy app (https://ntfy.sh). Subscribe to this topic in the app.
-const NTFY_TOPIC = () => process.env.NTFY_TOPIC || 'bv-bbbca7bb7a10ef3a';
-export async function sendPush(b) {
-  try {
-    const r = await fetch('https://ntfy.sh/' + NTFY_TOPIC(), {
-      method: 'POST',
-      headers: { Title: 'New BlackValue booking', Priority: 'high', Tags: 'minibus', Click: SITE() + '/admin.html' },
-      body: `${b.name}: ${b.pickup} to ${b.ret}, ${b.city}, ${b.days} days, $${b.amount}. Phone ${b.phone}. Tap to approve or decline.`
-    });
-    if (!r.ok) console.error('push failed', r.status);
-    return { ok: r.ok };
-  } catch (e) { console.error('push error', e.message); return { ok: false }; }
-}
