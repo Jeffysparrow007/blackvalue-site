@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /themes.html
+Disallow: /thanks.html
+Disallow: /api/
+
+Sitemap: https://blackvaluerentals.com/sitemap.xml
